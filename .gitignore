@@ -1,0 +1,15 @@
+# 可选本地试流工具（>100MB，超过 GitHub 单文件限制）
+ffmpeg/ffmpeg.exe
+
+# 运行时日志与进程 ID 文件
+logs/*.log
+logs/*.pid
+!logs/.gitkeep
+
+# 临时目录
+tmp/*
+!tmp/.gitkeep
+
+# 系统文件
+.DS_Store
+Thumbs.db

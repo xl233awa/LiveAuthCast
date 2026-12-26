@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "streams": [
+    {"id":"demo","name":"演示直播","publishToken":"t5Ut7277Mo2sB81e6Lb7JTQYXngXM7Jw","playToken":"fogDUWDAwIeudSlEAVSICHqbDXa17nIf","authed":true,"enabled":true,"createdAt":"2026-12-19 12:08:54","lastPublishAt":"","lastPublishDoneAt":"","publishCount":0,"playCount":0}
+  ]
+}
