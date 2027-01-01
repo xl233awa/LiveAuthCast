@@ -53,14 +53,15 @@ static class ServiceControl
         return found;
     }
 
-    static void Launch(string file)
+    static void LaunchMonitor()
     {
-        using (var process = Process.Start(new ProcessStartInfo(Path.Combine(Root, file)) {
-            WorkingDirectory = Root, UseShellExecute = false, CreateNoWindow = true,
+        // Shell launch gives the GUI collector an independent lifetime from this helper.
+        using (var process = Process.Start(new ProcessStartInfo(Path.Combine(Root, Monitor)) {
+            WorkingDirectory = Root, UseShellExecute = true,
             WindowStyle = ProcessWindowStyle.Hidden
         }))
         {
-            if (process == null) throw new Exception("Could not start " + file);
+            if (process == null) throw new Exception("Could not start " + Monitor);
         }
     }
 
@@ -104,7 +105,7 @@ static class ServiceControl
         if (!File.Exists(source)) throw new FileNotFoundException(source);
         if (File.Exists(output) && File.GetLastWriteTimeUtc(output) >= File.GetLastWriteTimeUtc(source))
         {
-            Launch(Monitor);
+            LaunchMonitor();
             return;
         }
         string build = Path.Combine(Root, "tmp", "DeviceMonitor." + Guid.NewGuid().ToString("N") + ".exe");
@@ -121,7 +122,7 @@ static class ServiceControl
             }
             if (File.Exists(output)) File.Delete(output);
             File.Move(build, output);
-            Launch(Monitor);
+            LaunchMonitor();
         }
         finally { if (File.Exists(build)) File.Delete(build); }
     }
