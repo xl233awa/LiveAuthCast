@@ -103,28 +103,13 @@ static class ServiceControl
         string source = Path.Combine(Root, @"tools\DeviceMonitor.cs");
         string output = Path.Combine(Root, Monitor);
         if (!File.Exists(source)) throw new FileNotFoundException(source);
-        if (File.Exists(output) && File.GetLastWriteTimeUtc(output) >= File.GetLastWriteTimeUtc(source))
+        // control.bat builds the optional collector once. Missing output is not fatal.
+        if (!File.Exists(output))
         {
-            LaunchMonitor();
+            Console.Error.WriteLine("[LiveAuthCast] Device metrics unavailable: collector was not built.");
             return;
         }
-        string build = Path.Combine(Root, "tmp", "DeviceMonitor." + Guid.NewGuid().ToString("N") + ".exe");
-        try
-        {
-            var info = new ProcessStartInfo(compiler,
-                "/nologo /optimize+ /target:winexe /out:\"" + build + "\" \"" + source + "\"") {
-                UseShellExecute = false, WorkingDirectory = Root
-            };
-            using (var child = Process.Start(info))
-            {
-                child.WaitForExit();
-                if (child.ExitCode != 0) throw new Exception("DeviceMonitor build exited with code " + child.ExitCode);
-            }
-            if (File.Exists(output)) File.Delete(output);
-            File.Move(build, output);
-            LaunchMonitor();
-        }
-        finally { if (File.Exists(build)) File.Delete(build); }
+        LaunchMonitor();
     }
 
     static int Start(string compiler)

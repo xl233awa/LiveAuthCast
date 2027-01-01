@@ -16,6 +16,10 @@ if errorlevel 1 (
   ping -n 2 127.0.0.1 >nul
   goto waitlock
 )
+if not exist "tmp\DeviceMonitor.exe" (
+  "%csc%" /nologo /optimize+ /target:winexe /out:tmp\DeviceMonitor.exe tools\DeviceMonitor.cs
+  if errorlevel 1 echo [LiveAuthCast] Device metrics unavailable: could not compile DeviceMonitor.
+)
 set /a helperId=1
 if exist "tmp\control-sequence.txt" set /p helperId=<"tmp\control-sequence.txt"
 set /a helperId+=1

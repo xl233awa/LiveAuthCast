@@ -63,7 +63,7 @@ Windows 本机管理 RTMP 推流、Token 鉴权、HTTP-FLV 和 HLS 分发。
 
 ## 设备占用率
 
-`start.bat` 通过 Windows .NET Framework 自带的 C# 编译器构建后台控制助手和 `tools/DeviceMonitor.cs`，从 `tmp` 启动采集器。无需另装 .NET SDK。采集器跟随本目录的 livecast.exe 退出，每 2 秒更新 `www/metrics.json`，不另开端口。启动助手会先确认本目录的网关已就绪，再启动采集器；编译失败时启动返回非零，不会把半启动实例报告为成功。
+`start.bat` 通过 Windows .NET Framework 自带的 C# 编译器构建后台控制助手，缺少时构建 `tools/DeviceMonitor.cs`，从 `tmp` 启动采集器。无需另装 .NET SDK。采集器跟随本目录的 livecast.exe 退出，每 2 秒更新 `www/metrics.json`，不另开端口。启动助手会先确认本目录的网关已就绪，再启动采集器；主服务启动失败会返回非零，不会把半启动实例报告为成功。可选采集器首次构建失败只提示指标不可用，不影响推流和管理。
 
 顶部显示服务所在电脑的 CPU、内存和网络占用率。CPU 下方标注 Windows 报告的物理核心数。网卡按收发方向中较高的速率除以协商链路速率，取负载最高的一块，排除回环和隧道。该数值不能代表运营商提供的上行带宽。仅本机推流时，回环流量不计入网卡负载。
 
