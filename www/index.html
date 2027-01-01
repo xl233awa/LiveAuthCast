@@ -1,241 +1,102 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LiveAuthCast 鉴权直播</title>
-<style>
-  :root{color-scheme:light dark;--bg:#0f141b;--card:#171f2a;--line:#2a3646;--text:#e8eef6;--muted:#93a2b5;--acc:#286fd3;--ok:#206ea1;--bad:#d9534f}
-  @media (prefers-color-scheme: light){:root{--bg:#f3f6fa;--card:#fff;--line:#d8e0ea;--text:#172232;--muted:#5e6c7e}}
-  *{box-sizing:border-box} body{margin:0;font-family:Segoe UI,Microsoft YaHei,sans-serif;background:var(--bg);color:var(--text)}
-  header{padding:18px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
-  h1{font-size:20px;margin:0} .sub{color:var(--muted);font-size:13px;margin-top:4px}
-  main{max-width:1200px;margin:0 auto;padding:20px 16px 60px}
-  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 18px}
-  button{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px 13px;border-radius:7px;font-size:14px}
-  button.primary{background:var(--acc);border-color:var(--acc);color:#fff} button.danger{color:#fff;background:var(--bad);border-color:var(--bad)}
-  input{border:1px solid var(--line);background:var(--card);color:var(--text);padding:9px 11px;border-radius:7px;font-size:14px;min-width:220px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:14px}
-  .head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-  .name{font-weight:650;font-size:16px;word-break:break-all} .id{color:var(--muted);font-size:12px;margin-top:2px}
-  .pill{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap}
-  .on{color:var(--ok);border-color:var(--ok)} .off{color:var(--bad);border-color:var(--bad)}
-  .row{margin-top:10px} .lbl{font-size:12px;color:var(--muted);margin-bottom:4px}
-  .url{font-family:Consolas,monospace;font-size:12px;word-break:break-all;background:rgba(127,127,127,.12);border:1px solid var(--line);padding:7px 9px;border-radius:6px;cursor:pointer;user-select:all}
-  .actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
-  .actions button{padding:6px 9px;font-size:12px}
-  .stat{font-size:12px;color:var(--muted);margin-top:9px;display:flex;gap:12px;flex-wrap:wrap}
-  .empty{text-align:center;color:var(--muted);padding:50px 10px;border:1px dashed var(--line);border-radius:10px}
-  .toast{position:fixed;right:18px;bottom:18px;background:#172a45;color:#fff;padding:10px 14px;border-radius:8px;display:none;font-size:13px}
-  code{color:var(--muted)}
-  .preview{margin-top:10px}
-  .preview-box{position:relative;width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center}
-  .preview-box video{width:100%;height:100%;object-fit:contain;background:#000;display:none}
-  .preview-box video.active{display:block}
-  .preview-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:10px;color:var(--muted);font-size:12px}
-  .preview-placeholder .big{font-size:13px;color:var(--text)}
-  .preview-placeholder button{padding:6px 11px;font-size:12px}
-  .preview-tools{display:flex;align-items:center;gap:8px;margin-top:7px;flex-wrap:wrap}
-  .preview-status{font-size:12px;color:var(--muted);flex:1;min-width:140px}
-  .preview-tools button{padding:5px 9px;font-size:12px}
-  .preview-note{font-size:11px;color:var(--muted);margin-top:4px}
-</style>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>直播看板 · LiveAuthCast</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/dashboard.css">
+  <script async src="/js/mpegts.min.js"></script>
+  <script type="module" src="/js/direct-flv.js"></script>
+  <script defer src="/js/dashboard.js"></script>
 </head>
 <body>
 <header>
-  <div><h1>LiveAuthCast <small style="font-weight:400;color:var(--muted)">鉴权直播</small></h1>
-  <div class="sub" id="status">加载中…</div>
-</header>
-<main>
-  <div class="toolbar">
-    <input id="newName" placeholder="直播流名称" maxlength="32">
-    <button class="primary" id="createBtn">创建直播流</button>
-    <button id="refreshBtn">刷新</button>
+  <div class="wrap between">
+    <div class="brand">LiveAuthCast</div>
+    <div class="row service">
+      <span id="status" role="status">连接中</span>
+      <div class="ports row">RTMP <b id="rtmp">—</b> HTTP <b id="http">—</b></div>
+    </div>
   </div>
-  <div class="grid" id="grid"></div>
-  <div class="empty" id="empty" style="display:none">还没有直播流</div>
-  
+</header>
+<main class="wrap">
+  <div class="between title">
+    <div class="row"><h1>直播看板</h1><span id="updated"></span></div>
+    <div class="row">
+      <button id="refresh" aria-label="刷新" title="刷新"><i data-icon="refresh"></i><span>刷新</span></button>
+      <button class="primary" id="create"><i data-icon="plus"></i>创建直播流</button>
+    </div>
+  </div>
+  <div id="warning" role="alert" hidden></div>
+  <section class="metrics" aria-label="服务器设备占用率">
+    <div id="cpu"><h4><i data-icon="cpu"></i>CPU 占用</h4><strong>—</strong><div class="track"><span></span></div><small></small></div>
+    <div id="ram"><h4><i data-icon="ram"></i>内存占用</h4><strong>—</strong><div class="track"><span></span></div><small></small></div>
+    <div id="net" title="当前占用率最高的网卡"><h4><i data-icon="signal"></i>网络占用</h4><strong>—</strong><div class="track"><span></span></div><small></small></div>
+  </section>
+  <p id="metrics-note" hidden>设备数据暂不可用，请通过 start.bat 启动服务。</p>
+  <div class="between tools">
+    <div class="row"><h2>直播流管理</h2><span id="summary"></span></div>
+    <div class="row">
+      <label class="search row"><i data-icon="search"></i><input type="search" id="search" placeholder="搜索名称或流 ID" aria-label="搜索名称或流 ID"></label>
+      <label class="filter"><select id="filter" aria-label="按启用状态筛选">
+        <option value="all">全部状态</option><option value="on">已启用</option><option value="off">已停用</option>
+      </select><i data-icon="down"></i></label>
+    </div>
+  </div>
+  <section id="grid" aria-label="直播流"></section>
+  <div id="empty">正在加载直播流…</div>
 </main>
-<div class="toast" id="toast"></div>
-<script src="/js/mpegts.min.js"></script>
-<script>
-const $=s=>document.querySelector(s);
-let streams=[];
-const players=new Map(); // id -> {player, video, url}
-let renderedIds='';
-
-function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',2200)}
-async function api(path,opt){const r=await fetch(path,Object.assign({headers:{'Content-Type':'application/json'}},opt||{}));const j=await r.json().catch(()=>({code:r.status}));if(!r.ok)throw new Error(j.msg||('HTTP '+r.status));return j}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function copy(t){navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>toast('已复制'),()=>toast('复制失败：请手动选择'))}
-function byId(id){return streams.find(s=>s.id===id)}
-function cardEl(id){return document.querySelector('.card[data-stream-id="'+String(id).replace(/"/g,'\\"')+'"]')}
-
-function destroyPlayer(id,msg){
-  const p=players.get(id);
-  if(p){
-    try{p.player.pause()}catch(e){}
-    try{p.player.unload()}catch(e){}
-    try{p.player.detachMediaElement()}catch(e){}
-    try{p.player.destroy()}catch(e){}
-    try{p.video.pause();p.video.removeAttribute('src');p.video.load()}catch(e){}
-    players.delete(id);
-  }
-  const c=cardEl(id);
-  if(c){
-    const v=c.querySelector('video'); const ph=c.querySelector('.preview-placeholder');
-    const st=c.querySelector('.preview-status'); const btn=c.querySelector('[data-preview-toggle]');
-    if(v){v.classList.remove('active');v.style.display='none'}
-    if(ph)ph.style.display='flex'; else if(v){v.style.display='none'}
-    if(st)st.textContent=msg||'未播放，点击“播放预览”';
-    if(btn)btn.textContent='播放预览';
-  }
-}
-
-function stopPreview(id){
-  destroyPlayer(id,'已停止预览');
-}
-
-function playPreview(id){
-  const s=byId(id);
-  if(!s){return}
-  if(!window.mpegts){toast('播放器脚本未加载，请刷新页面');return}
-  if(!mpegts.isSupported()){toast('当前浏览器不支持 FLV 直播预览');return}
-  destroyPlayer(id);
-  const c=cardEl(id); if(!c)return;
-  const v=c.querySelector('video'); const ph=c.querySelector('.preview-placeholder');
-  const st=c.querySelector('.preview-status'); const btn=c.querySelector('[data-preview-toggle]');
-  if(!v)return;
-  v.classList.add('active'); v.style.display='block'; v.muted=true; v.controls=true; v.playsInline=true; v.setAttribute('playsinline','');
-  if(ph)ph.style.display='none';
-  if(btn)btn.textContent='停止预览';
-  if(st)st.textContent='正在连接直播流…';
-  let player;
-  try{
-    player=mpegts.createPlayer({type:'flv',isLive:true,url:s.flvUrl,hasAudio:true,hasVideo:true},{
-      enableWorker:false,
-      lazyLoad:false,
-      liveBufferLatencyChasing:true,
-      autoCleanupSourceBuffer:true
-    });
-  }catch(e){ setPreviewStatus(id,'播放器初始化失败：'+e.message); return }
-  const rec={player,video:v,url:s.flvUrl};
-  players.set(id,rec);
-  player.on(mpegts.Events.ERROR,(type,detail)=>{ if(players.get(id)!==rec)return; setPreviewStatus(id,'预览错误：'+type+(detail?' / '+detail:'')); });
-  player.on(mpegts.Events.LOADING_COMPLETE,()=>{ if(players.get(id)!==rec)return; setPreviewStatus(id,'直播流暂时没有数据'); });
-  player.on(mpegts.Events.RECOVERED_EARLY_EOF,()=>{ if(players.get(id)!==rec)return; setPreviewStatus(id,'网络波动，正在恢复预览…'); });
-  v.addEventListener('playing',()=>{ if(players.get(id)!==rec)return; setPreviewStatus(id,'正在播放预览（默认静音，可在控件中取消静音）'); });
-  try{
-    player.attachMediaElement(v);
-    player.load();
-    const pr=player.play();
-    if(pr&&pr.catch)pr.catch(()=>{ v.muted=true; try{const p2=player.play(); if(p2&&p2.catch)p2.catch(()=>{})}catch(e){} });
-  }catch(e){ setPreviewStatus(id,'开始预览失败：'+e.message); }
-}
-
-function setPreviewStatus(id,text){
-  const c=cardEl(id); if(!c)return;
-  const st=c.querySelector('.preview-status'); if(st)st.textContent=text;
-  if(text.indexOf('预览错误')===0 || text.indexOf('直播流暂时没有数据')===0){
-    const btn=c.querySelector('[data-preview-toggle]'); if(btn)btn.textContent='重新播放';
-  }
-}
-
-function cardHtml(s){
-  return `<div class="card" data-stream-id="${esc(s.id)}">
-    <div class="head"><div><div class="name" data-field="name">${esc(s.name)}</div><div class="id">流 ID：<span data-field="id">${esc(s.id)}</span></div></div>
-      <div><span class="pill" data-field="enabled"></span> <span class="pill" data-field="authed"></span></div></div>
-    <div class="preview">
-      <div class="preview-box">
-        <video class="preview-video" controls muted playsinline preload="metadata"></video>
-        <div class="preview-placeholder">
-          <div class="big">直播预览</div>
-          <div>当前流开始推流后，可在此直接预览</div>
+<script type="text/x-template" id="stream">
+  <article class="card">
+    <div class="between head">
+      <div class="row identity"><h3></h3><code class="stream-id"></code></div>
+      <div class="row settings">
+        <button data-action="enabled" role="switch">启用<span></span></button>
+        <button data-action="authed" role="switch">鉴权<span></span></button>
+        <span class="divider"></span>
+        <button data-action="rotate"><i data-icon="key"></i>重置 Token</button>
+        <button data-action="delete" aria-label="删除直播流" title="删除直播流"><i data-icon="trash"></i></button>
+      </div>
+    </div>
+    <div class="content">
+      <div class="preview">
+        <video controls playsinline muted preload="none" hidden></video>
+        <button data-preview-toggle>
+          <span class="play"><i data-icon="play"></i></span>
+          <span class="caption">播放预览</span>
+        </button>
+        <span class="preview-label"><i data-icon="camera"></i>直播预览</span>
+        <span class="preview-status"></span>
+      </div>
+      <div class="addresses">
+        <div class="between">
+          <h4><i data-icon="upload"></i>推流地址</h4>
+          <button data-action="reveal" aria-pressed="false"><i data-icon="eye"></i><span>显示 Token</span></button>
         </div>
+        <div data-url="rtmpPush">RTMP</div>
+        <h4><i data-icon="link"></i>播放地址</h4>
+        <div data-url="flvUrl">HTTP-FLV</div>
+        <div data-url="hlsUrl">HLS</div>
+        <div data-url="rtmpPlay">RTMP</div>
       </div>
-      <div class="preview-tools">
-        <button type="button" data-preview-toggle>播放预览</button>
-        <span class="preview-status">未播放，点击“播放预览”</span>
-      </div>
-      <div class="preview-note">预览使用该流的 HTTP-FLV 地址，默认静音播放。</div>
     </div>
-    <div class="row"><div class="lbl">RTMP 推流地址（OBS）</div><div class="url" data-field="rtmpPush" onclick="copy(this.textContent)"></div></div>
-    <div class="row"><div class="lbl">HTTP-FLV 播放</div><div class="url" data-field="flvUrl" onclick="copy(this.textContent)"></div></div>
-    <div class="row"><div class="lbl">HLS 播放（.m3u8）</div><div class="url" data-field="hlsUrl" onclick="copy(this.textContent)"></div></div>
-    <div class="row"><div class="lbl">RTMP 播放</div><div class="url" data-field="rtmpPlay" onclick="copy(this.textContent)"></div></div>
-    <div class="stat"><span data-field="pubStat"></span><span data-field="playStat"></span><span data-field="created"></span></div>
-    <div class="actions">
-      <button data-action="toggle-auth"></button>
-      <button data-action="toggle-enabled"></button>
-      <button data-action="rotate">重置 Token</button>
-      <button class="danger" data-action="del">删除</button>
+    <div class="foot row">
+      <span><i data-icon="upload"></i>推流 <b class="publishCount"></b> 次</span>
+      <span><i data-icon="playCircle"></i>播放 <b class="playCount"></b> 次</span>
+      <span><i data-icon="clock"></i>创建于 <time></time></span>
     </div>
-  </div>`;
-}
-
-function updateCard(c,s){
-  const set=(k,v)=>{const e=c.querySelector('[data-field="'+k+'"]');if(e)e.textContent=v};
-  set('name',s.name); set('id',s.id); set('rtmpPush',s.rtmpPush); set('flvUrl',s.flvUrl); set('hlsUrl',s.hlsUrl); set('rtmpPlay',s.rtmpPlay);
-  set('pubStat','推流 '+(s.publishCount||0)+' 次'); set('playStat','播放 '+(s.playCount||0)+' 次'); set('created','创建 '+(s.createdAt||''));
-  const en=c.querySelector('[data-field="enabled"]'), au=c.querySelector('[data-field="authed"]');
-  if(en){en.textContent=s.enabled?'启用':'停用';en.className='pill '+(s.enabled?'on':'off')}
-  if(au){au.textContent=s.authed?'鉴权开':'鉴权关';au.className='pill '+(s.authed?'on':'off')}
-  const ta=c.querySelector('[data-action="toggle-auth"]'), te=c.querySelector('[data-action="toggle-enabled"]');
-  if(ta)ta.textContent=s.authed?'关闭鉴权':'开启鉴权';
-  if(te)te.textContent=s.enabled?'停用流':'启用流';
-}
-
-function render(){
-  const ids=streams.map(s=>s.id).join('|');
-  if(ids!==renderedIds){
-    // structure changed: remove players for deleted streams and rebuild cards
-    for(const id of Array.from(players.keys())) if(!byId(id)) destroyPlayer(id,'');
-    for(const id of Array.from(players.keys())) destroyPlayer(id,'未播放，点击“播放预览”');
-    renderedIds=ids;
-  }
-  const grid=$('#grid');
-  if(grid.children.length!==streams.length || Array.from(grid.children).some((c,i)=>c.getAttribute('data-stream-id')!==streams[i].id)){
-    grid.innerHTML=streams.map(cardHtml).join('');
-  }
-  $('#empty').style.display=streams.length?'none':'block';
-  streams.forEach(s=>{
-    const c=cardEl(s.id); if(!c)return; updateCard(c,s);
-    const rec=players.get(s.id);
-    if(rec && rec.url!==s.flvUrl){ destroyPlayer(s.id,'地址已更新，点击“播放预览”重新连接'); }
-    if(rec && !s.enabled){ destroyPlayer(s.id,'直播流已停用'); }
-  });
-}
-
-async function load(){
-  try{
-    const st=await api('/api/status');
-    $('#status').textContent=`运行中 · RTMP ${st.rtmpPort} · HTTP ${st.httpPort} · ${st.streamCount} 条流`;
-    const j=await api('/api/streams'); streams=j.streams||[];
-    // include default demo stream if server has one
-    render();
-  }catch(e){$('#status').textContent='服务异常：'+e.message}
-}
-async function create(){const name=$('#newName').value.trim();if(!name){toast('请输入流名称');return}try{await api('/api/streams',{method:'POST',body:JSON.stringify({name})});$('#newName').value='';await load();toast('已创建')}catch(e){toast(e.message)}}
-async function toggle(id,patch){try{await api('/api/streams/'+encodeURIComponent(id)+'/toggle',{method:'POST',body:JSON.stringify(patch)});await load()}catch(e){toast(e.message)}}
-async function rotate(id){try{await api('/api/streams/'+encodeURIComponent(id)+'/rotate',{method:'POST',body:'{}'});await load();toast('Token 已重置')}catch(e){toast(e.message)}}
-async function del(id){if(!confirm('确定删除直播流 '+id+' ？'))return;destroyPlayer(id,'');try{await api('/api/streams/'+encodeURIComponent(id),{method:'DELETE'});await load();toast('已删除')}catch(e){toast(e.message)}}
-
-// delegated click handling inside each card
-$('#grid').addEventListener('click',e=>{
-  const card=e.target.closest('.card[data-stream-id]'); if(!card)return;
-  const id=card.getAttribute('data-stream-id');
-  const pb=e.target.closest('[data-preview-toggle]');
-  if(pb){ if(players.has(id)) stopPreview(id); else playPreview(id); return; }
-  const btn=e.target.closest('[data-action]'); if(!btn)return;
-  const act=btn.getAttribute('data-action'); const s=byId(id); if(!s)return;
-  if(act==='toggle-auth') toggle(id,{authed:!s.authed});
-  else if(act==='toggle-enabled') toggle(id,{enabled:!s.enabled});
-  else if(act==='rotate') rotate(id);
-  else if(act==='del') del(id);
-});
-$('#createBtn').onclick=create;$('#newName').addEventListener('keydown',e=>{if(e.key==='Enter')create()});$('#refreshBtn').onclick=load;
-load();setInterval(load,5000);
+  </article>
 </script>
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" hidden>
+  <form id="form">
+    <h2 id="dialogTitle"></h2>
+    <p id="explanation"></p>
+    <label id="nameField">直播流名称<input id="name" placeholder="输入名称，最多 32 个字符" maxlength="32" required></label>
+    <div class="row"><button type="button" id="cancel">取消</button><button class="primary" id="submit">确认</button></div>
+  </form>
+</div>
+<div id="toast" role="status" hidden></div>
 </body>
 </html>

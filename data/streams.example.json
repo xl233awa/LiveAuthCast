@@ -1,0 +1,13 @@
+{
+  "streams": [
+    {
+      "id": "demo",
+      "name": "演示直播",
+      "enabled": true,
+      "authed": true,
+      "publishCount": 0,
+      "playCount": 0,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    }
+  ]
+}

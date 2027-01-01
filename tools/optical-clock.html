@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LiveAuthCast · 实拍延迟测量</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#09111e;color:#f4f8ff;font:16px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+main{width:92%;max-width:1500px;margin:5vh auto}
+header,.line,form{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:20px;margin:0}
+button,input{font:inherit;color:inherit;background:#132338;border:1px solid #35475d;border-radius:7px;padding:7px 14px}
+button{cursor:pointer}
+button:hover,button:focus,button[type=submit]{background:#0078d4}
+#clock{font:700 min(17vw,28vh,270px)/1.35 Consolas,monospace;text-align:center;font-variant-numeric:tabular-nums}
+.track{height:12px;background:#1a3048;overflow:hidden;border-radius:6px}
+#phase{height:100%;background:#41adff;transform-origin:left}
+p,.line{color:#a9bdd7}
+section{border-top:1px solid #233750;margin-top:4vh;padding-top:2vh}
+form{justify-content:flex-start}
+input{width:9em;margin-left:8px}
+output{display:block;font-weight:bold;color:#72c6ff;margin:14px 0}
+:fullscreen main{margin:0 auto;height:100vh;display:flex;justify-content:center;flex-direction:column}
+:fullscreen section{display:none}
+@media(max-width:530px){body{font-size:14px}h1{font-size:16px}input{width:7em}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>LiveAuthCast · 实拍计时器</h1><button id="expand">全屏计时</button></header>
+<div id="clock">00.000</div>
+<div class="track"><div id="phase"></div></div>
+<div class="line"><span>秒 · 毫秒</span><span>每 60 秒循环</span></div>
+<section>
+<p>让推流摄像头只拍上方时钟。用另一台设备在同一画面里录下原时钟和播放端时钟，暂停录像，输入同一帧里的两组读数。无需同步两台电脑的时间。</p>
+<form id="compare">
+<label>原时钟<input id="source" type="number" step="0.001" min="0" max="59.999" placeholder="12.345" required></label>
+<label>播放端<input id="viewer" type="number" step="0.001" min="0" max="59.999" placeholder="12.267" required></label>
+<button type="submit">记录样本</button><button type="button" id="clearSamples">清空</button>
+</form>
+<output id="result" aria-live="polite"></output>
+<p>适用于延迟小于 60 秒的直播。读数精度受屏幕刷新率、相机帧率和滚动快门影响。建议分散取样至少 30 次。所有计算在本机完成，页面不会访问摄像头或上传数据。</p>
+</section>
+</main>
+<script>
+const clock = document.getElementById('clock');
+const phase = document.getElementById('phase');
+const result = document.getElementById('result');
+const samples = [];
+function render(t) {
+  const ms = Math.floor(t)%60000;
+  clock.textContent = (ms/1000).toFixed(3).padStart(6,'0');
+  phase.style.transform = 'scaleX('+((ms%1000)/1000)+')';
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+document.getElementById('expand').onclick = () => document.fullscreenElement ?
+  document.exitFullscreen() : document.documentElement.requestFullscreen();
+document.addEventListener('fullscreenchange', () => {
+  document.getElementById('expand').textContent = document.fullscreenElement ? '退出全屏' : '全屏计时';
+});
+document.getElementById('compare').onsubmit = event => {
+  event.preventDefault();
+  const read = id => Math.round(document.getElementById(id).valueAsNumber*1000);
+  const delta = (read('source')-read('viewer')+60000)%60000;
+  samples.push(delta);
+  const ordered = samples.slice().sort((a,b)=>a-b);
+  const percentile = p => ordered[Math.ceil(p*ordered.length)-1];
+  result.textContent = '本次 '+delta+' ms · 共 '+samples.length+' 次 · P50 '+percentile(.5)+' ms · P95 '+percentile(.95)+' ms';
+};
+document.getElementById('clearSamples').onclick = () => {
+  samples.length = 0;
+  document.getElementById('compare').reset();
+  result.textContent = '';
+};
+</script>
+</body>
+</html>

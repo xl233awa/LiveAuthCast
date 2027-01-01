@@ -2,13 +2,22 @@
 ffmpeg/ffmpeg.exe
 
 # 运行时日志与进程 ID 文件
-logs/*.log
-logs/*.pid
+*.log
+*.log.*
+logs/*
 !logs/.gitkeep
 
-# 临时目录
+# 临时目录与本地测试报告
 tmp/*
 !tmp/.gitkeep
+/HANDOFF.md
+
+# 本地运行状态，可能包含 Token；从 examples 生成自己的配置
+data/streams.json
+
+# HLS 与设备指标运行产物
+www/hls/
+www/metrics.json
 
 # 系统文件
 .DS_Store
